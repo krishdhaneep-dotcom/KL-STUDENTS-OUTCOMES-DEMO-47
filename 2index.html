@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> KL STUDENTS OUTCOMES TRACKER</title>
+  <link rel="stylesheet" href="2style.css">
+</head>
+<body>
+  <div id="login-page">
+  <div class="login-box">
+    <h2>Login to KL Student Tracker</h2>
+    <form onsubmit="return checkLogin(event)">
+      <label>kl Username:</label>
+      <input type="text" id="username" required>
+       <label>kl Password:</label>
+       <input type="password" id="password" required>
+     <button type="submit">Login</button>
+    </form>
+    <p id="error-msg" style="color:red; display:none;">Invalid username or password!</p>
+  </div>
+</div>
+  <header class="site-header">
+    <div class="container">
+      <h1>KL STUDENTS OUTCOMES TRACKER</h1>
+      <p class="lead">TRACKER KL STUDENTS LEARNING OUTCOMES AND PROGRESS.</p>
+      <button id="themeToggle" class="theme-btn">🌙 Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- ➕ Add Student Form -->
+     <section class="glass-card">
+      <h2>Add New kl Student</h2>
+      <form id="addStudentForm">
+        <input type="text" id="name" placeholder="kl Student Name" required>
+        <input type="text" id="id" placeholder="Student kl ID" required>
+        <input type="text" id="course" placeholder="kl Courses" required>
+        <input type="number" id="pf" placeholder="CORE JAVA %" required>
+        <input type="number" id="ds" placeholder="WEB DEVELOPMENT %" required>
+        <input type="number" id="se" placeholder="DISCREATE MATHS %" required>
+        <button type="submit">Add KL Student</button>
+      </form>
+    </section>
+
+    <!-- 🧑‍🎓 Student Cards -->
+    <section class="cards" id="studentCards"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>©️ <span id="year"></span> KL Student Outcomes Tracker</small>
+    </div>
+  </footer>
+
+  <script>
+    // 🌗 Dark/Light Theme Toggle
+    const toggle = document.getElementById('themeToggle');
+    const body = document.body;
+    toggle.addEventListener('click', () => {
+      body.classList.toggle('light');
+      toggle.textContent = body.classList.contains('light')
+        ? '☀️ Light Mode'
+        : '🌙 Dark Mode';
+    });
+
+    // 🕓 Set current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 🎓 Student data (from localStorage or sample data)
+    let students = JSON.parse(localStorage.getItem('students')) || [
+      { name: "Arjun B.", id: "S101", course: "Computer Science", pf: 86, ds: 72, se: 94 },
+      { name: "Kavya M.", id: "S102", course: "Computer Science", pf: 60, ds: 78, se: 81 }
+    ];
+
+    const cardsContainer = document.getElementById('studentCards');
+    const form = document.getElementById('addStudentForm');
+
+    // 💾 Save students to localStorage
+    function saveStudents() {
+      localStorage.setItem('students', JSON.stringify(students));
+    }
+
+    // 🧩 Create progress bar
+    function createOutcome(label, progress) {
+      return `
+        <div class="outcome">
+          <div class="outcome-label">${label}</div>
+          <div class="progress" style="--p:${progress}%;">
+            <div class="fill"></div>
+            <div class="progress-text">${progress}%</div>
+          </div>
+        </div>`;
+    }
+
+    // 🧠 Render all student cards
+    function renderStudents() {
+      cardsContainer.innerHTML = '';
+      students.forEach((s, index) => {
+        const initials = s.name.split(' ').map(n => n[0]).join('');
+        const card = document.createElement('article');
+        card.className = 'student-card';
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="avatar">${initials}</div>
+            <div>
+              <h3>${s.name}</h3>
+              <div class="meta">ID: ${s.id} • ${s.course}</div>
+            </div>
+          </div>
+          <div class="outcomes">
+            ${createOutcome('Programming Fundamentals', s.pf)}
+            ${createOutcome('Data Structures', s.ds)}
+            ${createOutcome('Software Engineering', s.se)}
+          </div>
+          <button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+        `;
+        cardsContainer.appendChild(card);
+      });
+    }
+
+    // 🧾 Handle Add Student
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const student = {
+        name: form.name.value,
+        id: form.id.value,
+        course: form.course.value,
+        pf: parseInt(form.pf.value),
+        ds: parseInt(form.ds.value),
+        se: parseInt(form.se.value)
+      };
+      students.push(student);
+      saveStudents();
+      renderStudents();
+      form.reset();
+    });
+
+    // 🗑️ Delete a student
+    window.deleteStudent = function(index) {
+      if (confirm("Delete this student?")) {
+        students.splice(index, 1);
+        saveStudents();
+        renderStudents();
+      }
+    };
+
+    // 🚀 Initial render
+    renderStudents();
+  </script>
+  <script>
+  // 🔐 LOGIN CHECK FUNCTION
+function checkLogin(event) {
+  event.preventDefault(); // Prevent form refresh
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  // ✅ Example credentials (you can change these)
+  if (username === "KL BOYS" && password === "VVD123") 
+  {
+    document.getElementById("login-page").style.display = "none"; // hide login
+    document.querySelector("header").style.display = "block"; // show main content
+    document.querySelector("main").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+  } else {
+    document.getElementById("error-msg").style.display = "block";
+  }
+}
+
+// 🕶️ Hide main content until login succeeds
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("header").style.display = "none";
+  document.querySelector("main").style.display = "none";
+  document.querySelector("footer").style.display = "none";
+});
+  </script>
+</body>
+</html>
